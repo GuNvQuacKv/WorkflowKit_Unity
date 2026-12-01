@@ -71,3 +71,48 @@ GameObject `Transform` 동기화는 자동으로 수행하지 않습니다.
 
 프로젝트 전용 기능은 `ObjectFeatureDefinition<T>`를 상속해 `IComponentData` 초기값을
 반환할 수 있습니다. 월드에 필요한 시스템은 프로젝트 모듈에서 별도로 등록합니다.
+
+## 오브젝트 등록과 상태 저장
+
+`ObjectRegistryModule`을 필요한 앱 또는 씬 범위에 등록하면 `ObjectRegistry` 서비스를
+얻을 수 있습니다. 아래 저장 예제에는 저장소가 연결된 `SaveModule`도 필요합니다.
+프로젝트는 엔티티에 연결된 `ObjectBase`를 저장 후에도 유지할 수
+있는 인스턴스 ID로 등록합니다. 정의 ID는 종류, 인스턴스 ID는 개별 객체를 식별합니다.
+예를 들어 동일한 몬스터 정의로 생성한 두 객체는 서로 다른 인스턴스 ID가 필요합니다.
+
+```csharp
+using WorkflowKit.Object;
+using WorkflowKit.Save;
+
+var registry = scope.Services.Get<ObjectRegistry>();
+registry.Register("stage-1/monster-17", monster);
+var serializer = new ObjectSnapshotSerializer(registry, new IObjectStateCodec[]
+{
+    new TransformStateCodec(),
+    new MovementStateCodec()
+});
+var save = scope.Services.Get<SaveService>();
+save.Save("slot-1", 1, serializer.Capture());
+
+// 복원 전에 프로젝트가 같은 인스턴스 ID와 정의의 객체를 만들고 등록합니다.
+if (save.TryLoad<ObjectSnapshot>("slot-1", out var version, out var snapshot) && version == 1)
+    serializer.Restore(snapshot);
+```
+
+등록기는 `Release` 또는 GameObject 파괴 시 연결을 제거하며, 범위 해제 시 등록만
+정리합니다. 오브젝트나 엔티티의 수명은 기존 `EntityScope` 등에서 관리합니다.
+엔티티가 먼저 파괴되면 다음 조회 시 유효하지 않은 등록을 제거합니다.
+
+기본 코덱은 `LocalTransform`과 `MovementIntentComponent`를 선택적으로 저장합니다.
+변환은 로컬 좌표이며 부모 관계는 저장하지 않으므로, 프로젝트가 부모 관계를 먼저 복원해야 합니다.
+프로젝트는 `ObjectStateCodec<TData>`를 상속해 체력, 인벤토리 등 직렬화 가능한 데이터
+클래스와 고유 키를 정의할 수 있습니다. Entity 핸들, GameObject 참조나 월드 참조를
+영구 식별자로 저장하지 말고 프로젝트의 안정적인 ID로 변환해야 합니다. JSON 데이터는
+Unity `JsonUtility`의 직렬화 규칙을 따릅니다.
+
+스냅샷은 새 오브젝트를 스폰하거나 관계를 자동 복원하지 않습니다. 프로젝트가 먼저
+해당 ID의 객체를 생성하고 연결·등록해야 합니다. `Restore`는 모든 대상 ID, 정의 ID,
+코덱 키, 버전과 코덱별 데이터를 확인한 후 적용을 시작합니다. 적용 중 프로젝트 코덱이
+예외를 던지면 이미 적용된 상태를 자동으로 되돌리지 않으므로 코덱은 적용 전에 검증해야
+합니다. 기본 `ObjectStateCodec<TData>`는 현재 버전만 복원하며 이전 버전 마이그레이션은
+필요한 프로젝트가 `IObjectStateCodec`으로 구현합니다.

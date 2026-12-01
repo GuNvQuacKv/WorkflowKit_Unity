@@ -19,6 +19,7 @@ namespace WorkflowKit.Object
         public Entity BoundEntity { get; private set; }
         public Unity.Entities.World BoundWorld { get; private set; }
         public bool IsBound => BoundWorld != null && BoundWorld.IsCreated && BoundWorld.EntityManager.Exists(BoundEntity);
+        internal event Action<ObjectBase> Released;
 
         /// <summary>지정한 월드의 엔티티와 표시 객체를 연결합니다.</summary>
         /// <param name="world">엔티티가 속한 월드입니다.</param>
@@ -69,6 +70,7 @@ namespace WorkflowKit.Object
             {
                 BoundWorld = null;
                 BoundEntity = Entity.Null;
+                Released?.Invoke(this);
             }
         }
 

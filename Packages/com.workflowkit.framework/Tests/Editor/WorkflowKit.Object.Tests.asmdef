@@ -1,6 +1,6 @@
 {
   "name": "WorkflowKit.Object.Tests",
-  "references": ["WorkflowKit.Runtime", "Unity.Collections", "Unity.Entities", "Unity.Mathematics"],
+  "references": ["WorkflowKit.Runtime", "Unity.Collections", "Unity.Entities", "Unity.Mathematics", "Unity.Transforms"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false
