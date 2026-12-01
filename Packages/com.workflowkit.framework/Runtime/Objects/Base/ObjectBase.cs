@@ -2,12 +2,12 @@ using System;
 using Unity.Entities;
 using UnityEngine;
 
-namespace WorkflowKit.World
+namespace WorkflowKit.Objects
 {
-    public enum WorldObjectKind { Object, Character, MapObject }
+    public enum ObjectKind { Object, Character, MapObject }
 
     /// <summary>씬에 배치하거나 ECS 엔티티의 표시 객체로 연결할 공통 기반입니다.</summary>
-    public class WorldObject : MonoBehaviour
+    public class ObjectBase : MonoBehaviour
     {
         [SerializeField] private string definitionId;
         [SerializeField] private TransformUsageFlags transformUsage = TransformUsageFlags.Dynamic;
@@ -15,7 +15,7 @@ namespace WorkflowKit.World
         public TransformUsageFlags TransformUsage => transformUsage;
         public Entity BoundEntity { get; private set; }
         public Unity.Entities.World BoundWorld { get; private set; }
-        public virtual WorldObjectKind Kind => WorldObjectKind.Object;
+        public virtual ObjectKind Kind => ObjectKind.Object;
 
         /// <summary>지정한 월드의 엔티티와 표시 객체를 연결합니다.</summary>
         /// <param name="world">엔티티가 속한 월드입니다.</param>

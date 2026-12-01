@@ -1,9 +1,9 @@
 using Unity.Entities;
 using WorkflowKit.Core;
 
-namespace WorkflowKit.World
+namespace WorkflowKit.Objects
 {
-    public sealed class WorldModule : IFrameworkModule
+    public sealed class ObjectModule : IFrameworkModule
     {
         /// <summary>스폰과 회수 요청을 고정 틱 후반에 처리합니다.</summary>
         /// <param name="context">이 모듈을 실행할 월드 문맥입니다.</param>
