@@ -1,7 +1,14 @@
 ﻿WorkflowKit 0.0.1
 
 Unity 6000.3.21f1에서 확인한 ECS 공용 패키지입니다.
-Package Manager의 Install package from git URL에 다음 주소를 입력합니다.
+이 GitHub 저장소에는 SHA-256을 지원하는 Git이 필요합니다.
+Unity 6000.3.21f1에서 Git으로 설치하거나 갱신할 때는 아래 PowerShell에서 Editor를 엽니다.
+예시의 Unity 실행 파일과 설치할 프로젝트 경로는 각 PC에 맞춥니다.
+
+$env:GIT_DEFAULT_HASH = 'sha256'
+& 'C:\Program Files\Unity 6000.3.21f1\Editor\Unity.exe' -projectPath 'D:\UnityProject'
+
+열린 Editor의 Package Manager에서 + → Install package from git URL을 누르고 아래 주소를 입력합니다.
 
 https://github.com/GuNvQuacKv/WorkflowKit_Unity.git?path=/Packages/com.workflowkit.framework#main
 
@@ -15,3 +22,7 @@ Package Manager가 선택한 SHA는 소비 프로젝트의 Packages/packages-loc
 using WorkflowKit.AI;처럼 기존 네임스페이스를 참조하고 필요한 모듈을 등록합니다.
 Runtime과 Editor 어셈블리 정의는 UPM 패키지 소스의 컴파일 경계입니다.
 의존 패키지는 package.json을 기준으로 Package Manager가 해결합니다.
+
+SHA-1 Git 패키지도 쓰는 프로젝트에서는 이 저장소를 로컬에 clone해 연결할 수 있습니다.
+Package Manager의 Install package from disk에서 clone한 Packages/com.workflowkit.framework/package.json을 선택합니다.
+이 경우 clone에서 git pull을 실행해 새 커밋을 받습니다.
