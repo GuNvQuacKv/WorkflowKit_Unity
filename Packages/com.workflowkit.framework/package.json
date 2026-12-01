@@ -1,0 +1,20 @@
+{
+  "name": "com.workflowkit.framework",
+  "version": "0.0.1",
+  "displayName": "WorkflowKit",
+  "description": "Unity ECS 공용 모듈과 Editor 데이터 및 문자열 도구",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.addressables": "2.9.1",
+    "com.unity.burst": "1.8.30",
+    "com.unity.collections": "2.7.1",
+    "com.unity.entities": "1.5.0",
+    "com.unity.inputsystem": "1.20.1",
+    "com.unity.mathematics": "1.3.3",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  }
+}

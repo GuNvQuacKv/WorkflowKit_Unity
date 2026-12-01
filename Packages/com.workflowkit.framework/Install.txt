@@ -1,0 +1,17 @@
+﻿WorkflowKit 0.0.1
+
+Unity 6000.3.21f1에서 확인한 ECS 공용 패키지입니다.
+Package Manager의 Install package from git URL에 다음 주소를 입력합니다.
+
+https://github.com/GuNvQuacKv/WorkflowKit_Unity.git?path=/Packages/com.workflowkit.framework#main
+
+개발 프로젝트에서는 Packages/com.workflowkit.framework가 임베디드 패키지입니다.
+이 폴더에서 소스를 수정하고 커밋과 푸시로 변경을 전달합니다.
+소비 프로젝트에서 같은 Git URL을 다시 추가하면 main의 최신 커밋을 받습니다.
+특정 커밋을 고정할 때는 #main을 전체 커밋 SHA로 바꿉니다.
+패키지 버전은 0.0.1로 기록하고, 패치 내용은 Git 커밋으로 관리합니다.
+Package Manager가 선택한 SHA는 소비 프로젝트의 Packages/packages-lock.json에 저장됩니다.
+
+using WorkflowKit.AI;처럼 기존 네임스페이스를 참조하고 필요한 모듈을 등록합니다.
+Runtime과 Editor 어셈블리 정의는 UPM 패키지 소스의 컴파일 경계입니다.
+의존 패키지는 package.json을 기준으로 Package Manager가 해결합니다.

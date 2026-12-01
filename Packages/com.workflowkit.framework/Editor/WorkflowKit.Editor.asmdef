@@ -1,0 +1,12 @@
+{
+  "name": "WorkflowKit.Editor",
+  "rootNamespace": "WorkflowKit",
+  "references": [
+    "WorkflowKit.Runtime",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}

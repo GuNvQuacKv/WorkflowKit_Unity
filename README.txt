@@ -1,0 +1,17 @@
+﻿WorkflowKit 개발 작업공간
+
+Unity Editor 6000.3.21f1에서 프로젝트 폴더를 엽니다.
+Package Manager에 표시되는 WorkflowKit의 패키지 ID는 com.workflowkit.framework, 버전은 0.0.1입니다.
+
+패키지 원본은 Packages/com.workflowkit.framework에서 수정합니다.
+Runtime에는 공용 ECS 모듈, Editor에는 XLSX 데이터와 문자열 도구가 있습니다.
+프로젝트에서 작성하는 씬, 리소스, 스크립트는 Assets 아래에 둡니다.
+Docs의 PPT는 캡슐 ECS 실습을 설명한 참고 자료입니다.
+
+다른 Unity 프로젝트에서 설치할 때는 Package Manager의 Install package from git URL을 엽니다.
+
+https://github.com/GuNvQuacKv/WorkflowKit_Unity.git?path=/Packages/com.workflowkit.framework#main
+
+패치는 패키지 원본을 수정하고 main에 커밋과 푸시해서 전달합니다.
+소비 프로젝트는 같은 Git URL을 다시 추가해 새로운 커밋을 받습니다.
+재현 가능한 설치에는 #main 대신 전체 커밋 SHA를 사용하고 packages-lock.json을 함께 커밋합니다.
