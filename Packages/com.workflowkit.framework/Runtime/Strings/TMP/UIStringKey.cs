@@ -10,9 +10,11 @@ namespace WorkflowKit.Strings
     {
         [SerializeField] private TMP_Text target;
         [SerializeField] private string formatKey;
+        [SerializeField] private LocalizedTextPresentation presentation;
         private LanguageManager language;
         private LanguageManager subscribed;
         private TextArgNode currentNode;
+        private string currentRaw;
 
         public TMP_Text Target => target != null ? target : GetComponent<TMP_Text>();
         public string FormatKey => formatKey;
@@ -46,20 +48,32 @@ namespace WorkflowKit.Strings
             if (isActiveAndEnabled) Attach(language ?? LanguageManager.Default);
         }
 
+        /// <summary>프로젝트의 토큰·폰트 표현을 바꾸고 현재 내용을 갱신합니다.</summary>
+        public void BindPresentation(LocalizedTextPresentation value)
+        {
+            presentation = value;
+            if (!Refresh()) presentation?.ApplyTo(Target, language ?? LanguageManager.Default);
+        }
+
         /// <summary>이미 준비한 내용을 TMP에 표시합니다.</summary>
         /// <param name="value">표시할 문자열입니다.</param>
         /// <returns>TMP 대상을 찾아 표시했으면 참입니다.</returns>
         public bool SetTextSmart(string value)
         {
             currentNode = null;
-            return WriteText(value);
+            currentRaw = value ?? string.Empty;
+            return Refresh();
         }
+
+        /// <summary>이전에 표시한 동적 내용을 비웁니다.</summary>
+        public bool SetTextSmart() => SetTextSmart(string.Empty);
 
         private bool WriteText(string value)
         {
             var label = Target;
             if (label == null) return false;
             value ??= "";
+            presentation?.ApplyTo(label, language ?? LanguageManager.Default);
             if (label.text != value) label.text = value;
             return true;
         }
@@ -80,6 +94,7 @@ namespace WorkflowKit.Strings
         {
             if (node == null) return false;
             currentNode = node;
+            currentRaw = null;
             return Refresh();
         }
 
@@ -90,8 +105,14 @@ namespace WorkflowKit.Strings
             !string.IsNullOrWhiteSpace(formatKey) && SetTextSmart(new StringKey(formatKey), arguments);
 
         /// <summary>마지막으로 지정한 번역 조합을 현재 언어로 다시 표시합니다.</summary>
-        public bool Refresh() => currentNode != null &&
-            currentNode.TryResolve(language ?? LanguageManager.Default, out string value) && WriteText(value);
+        public bool Refresh()
+        {
+            var manager = language ?? LanguageManager.Default;
+            if (currentNode != null)
+                return currentNode.TryResolve(manager, presentation, out string value) && WriteText(value);
+            if (currentRaw == null) return false;
+            return WriteText(presentation?.ProcessText(currentRaw, manager) ?? currentRaw);
+        }
 
         private void OnDefaultChanged(LanguageManager manager)
         {

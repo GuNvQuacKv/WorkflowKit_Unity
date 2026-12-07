@@ -36,7 +36,16 @@ namespace WorkflowKit.Strings.Editor
             var root = new VisualElement();
             root.Add(new PropertyField(objectData.FindProperty("target"), "TMP 대상"));
             root.Add(new PropertyField(objectData.FindProperty(keyProperty), "문자열 키"));
-            if (showArguments) root.Add(new PropertyField(objectData.FindProperty("formatArguments"), "고정 인자"));
+            if (showArguments)
+            {
+                root.Add(new PropertyField(objectData.FindProperty("referenceMode"), "조회 방식"));
+                root.Add(new PropertyField(objectData.FindProperty("table"), "표 이름"));
+                root.Add(new PropertyField(objectData.FindProperty("tid"), "TID"));
+                root.Add(new PropertyField(objectData.FindProperty("field"), "필드"));
+                root.Add(new PropertyField(objectData.FindProperty("formatArguments"), "고정 인자"));
+            }
+            root.Add(new PropertyField(objectData.FindProperty("presentation"), "토큰·폰트 표현"));
+            if (showArguments) root.Add(new PropertyField(objectData.FindProperty("writeTarget"), "TMP에 직접 쓰기"));
 
             var search = new TextField("키 또는 문구 검색");
             var language = new DropdownField("미리보기 언어");
@@ -48,6 +57,7 @@ namespace WorkflowKit.Strings.Editor
                 if (string.IsNullOrEmpty(keys.value)) return;
                 objectData.Update();
                 objectData.FindProperty(keyProperty).stringValue = keys.value;
+                if (showArguments) objectData.FindProperty("referenceMode").enumValueIndex = 0;
                 objectData.ApplyModifiedProperties();
             }) { text = "선택한 키 적용" };
 
@@ -121,12 +131,12 @@ namespace WorkflowKit.Strings.Editor
                 foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }))
                 {
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-                    if (prefab != null && (prefab.GetComponentsInChildren<UIConstString>(true).Any(binding => binding.Key == key) ||
+                    if (prefab != null && (prefab.GetComponentsInChildren<UIConstString>(true).Any(binding => binding.ReferenceMode == StringReferenceMode.Key && binding.Key == key) ||
                         prefab.GetComponentsInChildren<UIStringKey>(true).Any(binding => binding.FormatKey == key)))
                         results.Add(prefab);
                 }
                 foreach (var binding in UnityEngine.Object.FindObjectsByType<UIConstString>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                    if (binding.Key == key && binding.gameObject.scene.IsValid()) results.Add(binding.gameObject);
+                    if (binding.ReferenceMode == StringReferenceMode.Key && binding.Key == key && binding.gameObject.scene.IsValid()) results.Add(binding.gameObject);
                 foreach (var binding in UnityEngine.Object.FindObjectsByType<UIStringKey>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                     if (binding.FormatKey == key && binding.gameObject.scene.IsValid()) results.Add(binding.gameObject);
                 if (results.Count > 0) Selection.objects = results.Distinct().ToArray();

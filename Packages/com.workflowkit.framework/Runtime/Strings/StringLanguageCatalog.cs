@@ -16,6 +16,7 @@ namespace WorkflowKit.Strings
     /// <summary>언어별 문자열 에셋을 메모리에서 인덱싱하고 대체 언어를 제공하는 카탈로그입니다.</summary>
     public sealed class StringLanguageCatalog : IStringLookup
     {
+        public const int MaxReferenceDepth = 16;
         private readonly Dictionary<string, Dictionary<string, StringLanguageRecord>> languages = new(StringComparer.Ordinal);
         private readonly Dictionary<(string Table, int Tid, string Field), string> keysByField = new();
         public string FallbackCode { get; }
@@ -67,7 +68,7 @@ namespace WorkflowKit.Strings
             string code = StringLanguageCode.Normalize(locale);
             languages.TryGetValue(code, out var localized);
             languages.TryGetValue(FallbackCode, out var fallback);
-            int remaining = TextArgNode.MaxDepth;
+            int remaining = MaxReferenceDepth;
             while (remaining-- > 0)
             {
                 if (localized != null && localized.TryGetValue(key, out var entry) && !string.IsNullOrEmpty(entry.value))

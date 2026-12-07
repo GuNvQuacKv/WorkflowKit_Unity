@@ -4,6 +4,13 @@ using System.Text;
 
 namespace WorkflowKit.Strings
 {
+    /// <summary>프로젝트의 이름 있는 토큰을 포맷 전후에 처리합니다.</summary>
+    public interface ITextProcessor
+    {
+        string PrepareFormat(string template, LanguageManager language);
+        string ProcessText(string value, LanguageManager language);
+    }
+
     /// <summary>런타임 문자열 조합에 사용할 값, 문자열 키 또는 하위 조합입니다.</summary>
     public readonly struct TextArg
     {
@@ -40,14 +47,14 @@ namespace WorkflowKit.Strings
         /// <param name="depth">현재 상위 노드의 깊이입니다.</param>
         /// <param name="value">해석한 포맷 인자입니다.</param>
         /// <returns>인자 해석에 성공하면 참입니다.</returns>
-        internal bool TryResolve(LanguageManager language, int depth, out object value)
+        internal bool TryResolve(LanguageManager language, ITextProcessor processor, int depth, out object value)
         {
             value = raw ?? "";
             if (kind == 0) return true;
             string text = null;
             bool resolved = kind == 1
                 ? language != null && language.TryGet(key, out text)
-                : node.TryResolve(language, depth + 1, out text);
+                : node.TryResolve(language, processor, depth + 1, out text);
             if (resolved) value = text;
             return resolved;
         }
@@ -83,14 +90,22 @@ namespace WorkflowKit.Strings
         /// <param name="language">현재 언어를 조회할 매니저입니다.</param>
         /// <param name="text">해석한 표시 문자열입니다.</param>
         /// <returns>키, 포맷, 깊이 검증을 모두 통과하면 참입니다.</returns>
-        public bool TryResolve(LanguageManager language, out string text) => TryResolve(language, 1, out text);
+        public bool TryResolve(LanguageManager language, out string text) => TryResolve(language, null, out text);
+
+        /// <summary>선택한 토큰 처리기를 사용해 조합을 해석합니다.</summary>
+        public bool TryResolve(LanguageManager language, ITextProcessor processor, out string text)
+        {
+            if (!TryResolve(language, processor, 1, out text)) return false;
+            if (processor != null) text = processor.ProcessText(text, language) ?? string.Empty;
+            return true;
+        }
 
         /// <summary>현재 노드와 인자를 깊이 한도 안에서 해석합니다.</summary>
         /// <param name="language">현재 언어를 조회할 매니저입니다.</param>
         /// <param name="depth">루트가 1인 현재 깊이입니다.</param>
         /// <param name="text">해석한 문구입니다.</param>
         /// <returns>이 노드로부터 표시 문자열을 만들었으면 참입니다.</returns>
-        internal bool TryResolve(LanguageManager language, int depth, out string text)
+        internal bool TryResolve(LanguageManager language, ITextProcessor processor, int depth, out string text)
         {
             text = null;
             if (depth > MaxDepth) return false;
@@ -99,13 +114,13 @@ namespace WorkflowKit.Strings
                 var result = new StringBuilder();
                 foreach (var part in values)
                 {
-                    if (!part.TryResolve(language, depth, out object value)) return false;
+                    if (!part.TryResolve(language, processor, depth, out object value)) return false;
                     result.Append(Convert.ToString(value, CultureInfo.InvariantCulture));
                 }
                 text = result.ToString();
                 return true;
             }
-            if (!template.TryResolve(language, depth, out object format)) return false;
+            if (!template.TryResolve(language, processor, depth, out object format)) return false;
             string pattern = Convert.ToString(format, CultureInfo.InvariantCulture);
             if (values.Length == 0)
             {
@@ -114,8 +129,8 @@ namespace WorkflowKit.Strings
             }
             var arguments = new object[values.Length];
             for (int i = 0; i < values.Length; ++i)
-                if (!values[i].TryResolve(language, depth, out arguments[i])) return false;
-            try { text = string.Format(CultureInfo.InvariantCulture, pattern, arguments); return true; }
+                if (!values[i].TryResolve(language, processor, depth, out arguments[i])) return false;
+            try { text = string.Format(CultureInfo.InvariantCulture, processor?.PrepareFormat(pattern, language) ?? pattern, arguments); return true; }
             catch (FormatException) { return false; }
         }
     }
