@@ -12,6 +12,7 @@
     "Unity.ResourceManager",
     "Unity.Scenes",
     "Unity.TextMeshPro",
+    "UnityEngine.UI",
     "Unity.Transforms"
   ],
   "autoReferenced": true

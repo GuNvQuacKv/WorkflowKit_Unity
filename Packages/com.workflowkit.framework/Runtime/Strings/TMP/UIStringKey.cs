@@ -11,6 +11,8 @@ namespace WorkflowKit.Strings
         [SerializeField] private TMP_Text target;
         [SerializeField] private string formatKey;
         private LanguageManager language;
+        private LanguageManager subscribed;
+        private TextArgNode currentNode;
 
         public TMP_Text Target => target != null ? target : GetComponent<TMP_Text>();
         public string FormatKey => formatKey;
@@ -24,14 +26,36 @@ namespace WorkflowKit.Strings
             if (target == null) target = GetComponent<TMP_Text>();
         }
 
+        private void OnEnable()
+        {
+            LanguageManager.DefaultChanged += OnDefaultChanged;
+            Attach(language ?? LanguageManager.Default);
+        }
+
+        private void OnDisable()
+        {
+            LanguageManager.DefaultChanged -= OnDefaultChanged;
+            Attach(null);
+        }
+
         /// <summary>기본 World 외 범위의 언어 매니저를 연결합니다.</summary>
         /// <param name="manager">호출 시 조회할 매니저입니다. null이면 기본 World를 사용합니다.</param>
-        public void Bind(LanguageManager manager) => language = manager;
+        public void Bind(LanguageManager manager)
+        {
+            language = manager;
+            if (isActiveAndEnabled) Attach(language ?? LanguageManager.Default);
+        }
 
         /// <summary>이미 준비한 내용을 TMP에 표시합니다.</summary>
         /// <param name="value">표시할 문자열입니다.</param>
         /// <returns>TMP 대상을 찾아 표시했으면 참입니다.</returns>
         public bool SetTextSmart(string value)
+        {
+            currentNode = null;
+            return WriteText(value);
+        }
+
+        private bool WriteText(string value)
         {
             var label = Target;
             if (label == null) return false;
@@ -46,22 +70,43 @@ namespace WorkflowKit.Strings
         /// <returns>포맷을 읽고 텍스트를 적용했으면 참입니다.</returns>
         public bool SetTextSmart(StringKey key, params TextArg[] arguments)
         {
-            if (arguments != null && arguments.Length > 0)
-                return SetTextSmart(TextArgNode.Format(TextArg.Key(key), arguments));
-            var manager = language ?? LanguageManager.Default;
-            return manager != null && manager.TryGet(key, out string value) && SetTextSmart(value);
+            return SetTextSmart(TextArgNode.Format(TextArg.Key(key), arguments));
         }
 
         /// <summary>중첩 문자열을 최대 다섯 단계까지 해석해 표시합니다.</summary>
         /// <param name="node">이 호출에 사용할 런타임 문자열 노드입니다.</param>
         /// <returns>해석과 표시가 모두 완료됐으면 참입니다.</returns>
-        public bool SetTextSmart(TextArgNode node) =>
-            node != null && node.TryResolve(language ?? LanguageManager.Default, out string value) && SetTextSmart(value);
+        public bool SetTextSmart(TextArgNode node)
+        {
+            if (node == null) return false;
+            currentNode = node;
+            return Refresh();
+        }
 
         /// <summary>프리팹에 기록한 포맷 키에 현재 게임 값을 넣습니다.</summary>
         /// <param name="arguments">포맷에 적용할 동적 인자입니다.</param>
         /// <returns>문자열을 해석하고 표시했으면 참입니다.</returns>
         public bool SetFormatArgs(params TextArg[] arguments) =>
             !string.IsNullOrWhiteSpace(formatKey) && SetTextSmart(new StringKey(formatKey), arguments);
+
+        /// <summary>마지막으로 지정한 번역 조합을 현재 언어로 다시 표시합니다.</summary>
+        public bool Refresh() => currentNode != null &&
+            currentNode.TryResolve(language ?? LanguageManager.Default, out string value) && WriteText(value);
+
+        private void OnDefaultChanged(LanguageManager manager)
+        {
+            if (language == null) Attach(manager);
+        }
+
+        private void Attach(LanguageManager manager)
+        {
+            if (subscribed != null) subscribed.LanguageChanged -= OnLanguageChanged;
+            subscribed = manager;
+            if (subscribed == null) return;
+            subscribed.LanguageChanged += OnLanguageChanged;
+            Refresh();
+        }
+
+        private void OnLanguageChanged() => Refresh();
     }
 }
