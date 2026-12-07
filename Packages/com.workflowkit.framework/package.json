@@ -1,6 +1,6 @@
 {
   "name": "com.workflowkit.framework",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "displayName": "WorkflowKit",
   "description": "Unity ECS 공용 모듈과 Editor 데이터 및 문자열 도구",
   "unity": "6000.3",
